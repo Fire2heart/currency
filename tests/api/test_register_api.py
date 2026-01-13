@@ -70,11 +70,8 @@ async def test_register_password_too_short(fake_users, client, override_get_db):
 
     response = await client.post("/auth/register", json=payload)
 
-    assert response.status_code == 422
-    body = response.json()
-
-    assert "detail" in body
-    assert any("password" in err.get("loc", []) for err in body["detail"])
+    assert response.status_code == 400
+    assert response.json() == {"detail": "password must be at least 5 chars"}
 
 
 @pytest.mark.asyncio

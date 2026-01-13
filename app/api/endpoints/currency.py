@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
-from pydantic import BaseModel
 
 from app.core.security import get_current_user
 from app.utils.external_api import fetch_currencies, fetch_rate

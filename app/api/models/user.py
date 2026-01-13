@@ -1,10 +1,10 @@
-from pydantic import BaseModel, EmailStr, field_validator, ConfigDict, Field
+from pydantic import BaseModel, EmailStr, field_validator, ConfigDict
 from fastapi import HTTPException
 
 
 class UserCreate(BaseModel):
     login: str
-    password: str = Field(min_length=5)
+    password: str
     email: EmailStr
 
     @field_validator("password")
@@ -17,6 +17,10 @@ class UserCreate(BaseModel):
         if not any(not ch.isalnum() for ch in v):
             raise HTTPException(
                 status_code=400, detail="password must have at least 1 special char"
+            )
+        if len(v) < 5:
+            raise HTTPException(
+                status_code=400, detail="password must be at least 5 chars"
             )
         return v
 

@@ -4,7 +4,9 @@ from app.core.security import hash_password
 
 
 @pytest.mark.asyncio
-async def test_login_good(fake_users, valid_password, client, override_get_db):
+async def test_login_good(
+    fake_users, valid_password, client, override_get_db, mock_redis
+):
     user_obj = SimpleNamespace(**fake_users[0])
     user_obj.password = hash_password(valid_password)
 
@@ -20,7 +22,7 @@ async def test_login_good(fake_users, valid_password, client, override_get_db):
 
 
 @pytest.mark.asyncio
-async def test_login_user_not_found(client, override_get_db):
+async def test_login_user_not_found(client, override_get_db, mock_redis):
 
     response = await client.get("/auth/login", auth=("no_user", "anypass"))
 
@@ -28,13 +30,9 @@ async def test_login_user_not_found(client, override_get_db):
     assert response.json() == {"detail": "No such user"}
 
 
-from types import SimpleNamespace
-from app.core.security import hash_password
-
-
 @pytest.mark.asyncio
 async def test_login_wrong_password(
-    fake_users, valid_password, client, override_get_db
+    fake_users, valid_password, client, override_get_db, mock_redis
 ):
     user_obj = SimpleNamespace(**fake_users[1])
     user_obj.password = hash_password(valid_password)
@@ -49,6 +47,6 @@ async def test_login_wrong_password(
 
 
 @pytest.mark.asyncio
-async def test_login_no_auth(client):
+async def test_login_no_auth(client, mock_redis):
     response = await client.get("/auth/login")
     assert response.status_code == 401

@@ -13,12 +13,12 @@ from app.core.config import (
 from app.db.database import get_user_by_id
 
 from datetime import datetime, timedelta, timezone
-from fastapi.security import HTTPBasic, OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.security import HTTPBasic
+
 from fastapi import HTTPException, Cookie, status
 
 password_hash = PasswordHash.recommended()
 security = HTTPBasic()
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def hash_password(password: str) -> str:
@@ -77,6 +77,11 @@ async def get_current_user(access_token: str | None = Cookie(default=None)):
 
     user_id = payload.get("sub")
     user = await get_user_by_id(int(user_id))
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="No user found"
+        )
 
     return user
 

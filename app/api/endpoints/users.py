@@ -1,14 +1,16 @@
-import jwt
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi import HTTPException, Depends, APIRouter, Response, Cookie
+from fastapi import HTTPException, Depends, APIRouter, Cookie, Request
 from fastapi.security import HTTPBasicCredentials
+from fastapi.responses import JSONResponse
 
 from app.api.models.user import UserCreate, UserOut
 from app.db.database import get_db
 from app.db.models import User
+
+from app.redis.redis_tools import spam_check, clear_login_attempts
+
 from app.core.security import (
     hash_password,
     verify_password,
@@ -49,12 +51,17 @@ async def register(user: UserCreate, db: AsyncSession = Depends(get_db)):
 
 @router.get("/login")
 async def login(
+    request: Request,
     credentials: HTTPBasicCredentials = Depends(security),
     db: AsyncSession = Depends(get_db),
 ):
+    ip = request.client.host if request.client else "unknown"
+
     result = await db.execute(select(User).where(User.login == credentials.username))
 
     existing_user = result.scalars().first()
+
+    await spam_check(ip, credentials.username)
 
     if not existing_user:
         raise HTTPException(status_code=404, detail="No such user")
@@ -66,11 +73,14 @@ async def login(
             headers={"WWW-Authenticate": "Basic"},
         )
 
+    await clear_login_attempts(ip, credentials.username)
+
     access_token = create_access_token(existing_user.id)
     refresh_token = create_refresh_token(existing_user.id)
 
-    message = f'{{"message": "Welcome back {credentials.username}!"}}'
-    response = Response(content=message, media_type="application/json")
+    response = JSONResponse(
+        content={"message": f"Welcome back {credentials.username}!"}
+    )
 
     response.set_cookie(
         key="access_token",
@@ -96,9 +106,7 @@ async def login(
 @router.post("/refresh")
 async def refresh(refresh_token: str | None = Cookie(default=None)):
     new_access = refresh_access_token(refresh_token)
-    response = Response(
-        content='{"message":"refreshed"}', media_type="application/json"
-    )
+    response = JSONResponse(content={"message": "refreshed"})
     response.set_cookie(
         key="access_token", value=new_access, httponly=True, samesite="lax"
     )

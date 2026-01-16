@@ -18,3 +18,8 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+
+nginx/certs/
+*.key
+*.crt
+*.pem

@@ -23,7 +23,6 @@ async def test_login_good(
 
 @pytest.mark.asyncio
 async def test_login_user_not_found(client, override_get_db, mock_redis):
-
     response = await client.get("/auth/login", auth=("no_user", "anypass"))
 
     assert response.status_code == 404

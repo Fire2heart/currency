@@ -13,7 +13,7 @@ async def get_possible_currencies(current_user=Depends(get_current_user)):
 
 
 def parse_symbols(
-    symbols: str = Query(..., description="Comma-separated symbols, e.g. btc,eth,sol")
+    symbols: str = Query(..., description="Comma-separated symbols, e.g. btc,eth,sol"),
 ) -> list[str]:
     parts = [s.strip() for s in symbols.split(",") if s.strip()]
     if not parts:

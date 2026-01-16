@@ -35,6 +35,16 @@ async def redis_client_for_test(monkeypatch):
     await client.aclose()
 
 
+# @pytest_asyncio.fixture(autouse=True)
+# async def clear_redis_login_keys():
+#     client = Redis.from_url(REDIS_URL, decode_responses=True)
+#     yield
+#     keys = await client.keys("login:*")
+#     if keys:
+#         await client.delete(*keys)
+#     await client.aclose()
+
+
 @pytest_asyncio.fixture(scope="session", autouse=True)
 async def test_db():
     test_db_url, admin_dsn, test_db_name = _build_urls()

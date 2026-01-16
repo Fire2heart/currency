@@ -1,5 +1,6 @@
 from app.core.config import redis_client, REDIS_TTL
 from redis.exceptions import RedisError
+from fastapi import HTTPException, status
 
 import json
 

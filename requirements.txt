@@ -1,12 +1,12 @@
 fastapi[standard]
 pwdlib[argon2]
+ruff
 redis
 alembic
 uvicorn
 python-dotenv
 sqlalchemy
 asyncpg
-pwdlib
 PyJWT
 httpx
 pydantic

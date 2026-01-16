@@ -1,7 +1,6 @@
 import pytest
 from fastapi import HTTPException
 
-from main import app
 import app.api.endpoints.currency as currency_endpoints
 
 

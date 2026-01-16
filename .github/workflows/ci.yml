@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  docker-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create .env from GitHub Secrets
+        run: |
+          {
+            echo "DB_USER=${DB_USER}"
+            echo "DB_PASSWORD=${DB_PASSWORD}"
+            echo "DB_NAME=${DB_NAME}"
+            echo "DB_HOST=db"
+            echo "DB_PORT=5432"
+            echo "SECRET_KEY=${SECRET_KEY}"
+            echo "API_KEY=${API_KEY}"
+            echo "API_BASE_URL=https://api.coingecko.com/api/v3"
+            echo "REDIS_URL=${REDIS_URL}"
+            echo "BASE_CURRENCY_TO_CONVERT=usd"
+          } > .env
+        env:
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          API_KEY: ${{ secrets.API_KEY }}
+          REDIS_URL: ${{ secrets.REDIS_URL }}
+
+      - name: Build images
+        run: docker compose build
+
+      - name: Lint (ruff)
+        run: docker compose run --rm app sh -lc "python -m ruff check ."
+
+      - name: Tests
+        run: docker compose --profile test up --abort-on-container-exit --exit-code-from tests
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v

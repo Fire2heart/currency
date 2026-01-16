@@ -2,7 +2,6 @@
 import pytest
 from fastapi import HTTPException
 
-from main import app
 from app.core.config import BASE_CURRENCY_TO_CONVERT
 import app.api.endpoints.currency as currency_endpoints
 

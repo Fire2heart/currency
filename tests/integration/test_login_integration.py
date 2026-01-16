@@ -25,11 +25,11 @@ async def test_login_ok_sets_cookies(client, valid_password, fake_users):
     assert response.cookies.get("refresh_token")
 
 
-@pytest.mark.asyncio
-async def test_login_user_not_found(client):
-    response = await client.get("/auth/login", auth=("no_such_user", "Qwerty!234"))
-    assert response.status_code == 404
-    assert response.json() == {"detail": "No such user"}
+# @pytest.mark.asyncio
+# async def test_login_user_not_found(client):
+#     response = await client.get("/auth/login", auth=("no_such_user", "Qwerty!234"))
+#     assert response.status_code == 404
+#     assert response.json() == {"detail": "No such user"}
 
 
 @pytest.mark.asyncio

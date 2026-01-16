@@ -17,7 +17,6 @@ async def test_refresh_no_cookie(client):
 
 @pytest.mark.asyncio
 async def test_refresh_invalid_token(client):
-
     client.cookies.set("refresh_token", "bad_token")
     response = await client.post("/auth/refresh")
 
